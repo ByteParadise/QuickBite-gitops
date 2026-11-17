@@ -1,8 +1,5 @@
 # ? service.yaml
-# Service gits a stable network name + IP for a group of Pods.
-# Pods are ephemeral — so nothing should ever talk to a Pod's IP
-# directly. The service its in front of them, load-balancing
-# traffic across whichever Pods currently match its selector
+# A stable in-cluster address (port 80 -> 4003) for the pods.
 
 apiVersion: v1
 kind: Service

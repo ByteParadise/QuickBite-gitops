@@ -1,11 +1,10 @@
 # ? deployment.yaml
-# Kubernetes object that manages a set of identical Pod (smallest deployable unit — one or more containers)
-# replicas for you — it creates them, replaces crashed ones, and handles rolling updates when Pod spec
-# changes (new image, new config, etc.) instead of you managing individual Pods by hand
+# Runs the pods: image placeholder, port 4003, health checks, resource limits,
+# and environment variables from the ConfigMap and Secret.
 
 apiVersion: apps/v1
 kind: Deployment
-# the Deployment's name within its namespace
+# The Deployment's name within its namespace
 metadata:
   name: account-service
 spec:
@@ -23,8 +22,8 @@ spec:
       labels:
         app: account-service
     spec:
-      # matches the ServiceAccount from serviceaccount.yaml — this is what
-      # Terraform's aws_eks_pod_identity_association actually keys off of
+      # Matches the ServiceAccount name.
+      # This is waht Terraform's aws_eks_pod_identity_association actually keys off of.
       serviceAccountName: account-service
       # pod-level safety rail
       securityContext:
@@ -33,31 +32,32 @@ spec:
 
       containers:
         - name: account-service
-          # overlays set the real ECR image + tag via kustomize's `images:` field
+          # base-image-name:placeholder
+          # base-image-name must match with the `images.name` in staging/kustomization.yaml
           image: account-service:placeholder
           ports:
             - containerPort: 4003
           envFrom:
-            # created by the overlay's configMapGenerator
+            # Created by the overlay's configMapGenerator
             - configMapRef:
                 name: account-service-config
-            # not created here — populated by External Secrets Operator in Phase D
+            # Not created here — populated by External Secrets Operator
             - secretRef:
                 name: account-service-secrets
-          # blocks a process from gaining more privileges than its parent
+          # Blocks a process from gaining more privileges than its parent
           securityContext:
             allowPrivilegeEscalation: false
-          # periodic health check; if it fails repeatedly, k8s kills
-          # and restarts the container
+          # Periodic health check; if it fails repeatedly, k8s kills and restarts 
+          # the container
           livenessProbe:
             httpGet:
               path: /health
               port: 4003
-            # wait before the first check
+            # Wait before the first check
             initialDelaySeconds: 5
-            # then check every 10s
+            # Then check every 10s
             periodSeconds: 10
-          # same check, but failure just pulls the Pod out of Service
+          # Same check, but failure just pulls the Pod out of Service
           # traffic routing rather than restarting it
           readinessProbe:
             httpGet:
@@ -66,11 +66,11 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 10
           resources:
-            # the CPU/memory the scheduler reserves for this container
+            # The CPU/memory the scheduler reserves for this container
             requests:
               cpu: 100m
               memory: 128Mi
-            # the container is throttled (CPU) or killed/OOM (memory) if it exceeds this
+            # The container is throttled (CPU) or killed/OOM (memory) if it exceeds this
             limits:
               cpu: 300m
               memory: 256Mi

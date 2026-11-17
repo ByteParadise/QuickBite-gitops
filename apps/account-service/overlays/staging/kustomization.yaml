@@ -1,14 +1,6 @@
-# ? Kustomize
-# Kustomize is a configuration-management tool for Kubernetes YAML (yaml files
-# written in the specific schema Kubernetes understands) — it lets you
-# keep one set of "base" manifests and layer environment-specific
-# changes (overlays) on top, without copy-pasting or templating the base
-# files themselves
 
 # ? kustomization.yaml
-# This is Kustomize's entry-point file for the overlays/staging/ directory.
-# Running `kustomize build overlays/staging` (or `kubectl apply -k`) reads
-# this file and proces the final merged YAML sent to the cluster, by
+# This file and process the final merged YAML sent to the cluster, by
 # layering transformations on top of `base/` without every copying or
 # forking its files
 
@@ -29,12 +21,13 @@ namespace: account-service
 # use later — instead of hand-editing the Deployment, CI just runs
 # `kustomize edit set image ...` here to bump the tag
     # overwritten by CI's GitOps-commit step on each push
+  
 images:
 - name: account-service
   newName: 555044956548.dkr.ecr.us-east-1.amazonaws.com/quickbite/account-service
   newTag: cb0acc790756fd91ff69b2d75550dff8f360c9fa
 
-# generates a brand-new ConfigMap from the literals, appends a content
+# Generates a brand-new ConfigMap from the literals, appends a content
 # hash to its name, and auto-rewrites any `configMapRef` in the pulled-in
 # resources to point at that hashed name
       # not secret — IAM auth replaces the password entirely, so the

@@ -1,21 +1,15 @@
 
 # ? account-service.yaml
-# This is the leaf-level Argo CD Application for account-service — the
-# thing that tells Argo CD what to deploy and where. It's picked up
-# automatically by the staging environment's bootstrap Application in
-# environments/staging/main.tf, which watches this argocd-apps/staging/
-# directory specifically — not argocd-apps/production/, so the staging
-# cluster never tries to sync production's Applications.
-# This repo is public, so no repo credentials are
-# needed below — a private repo (e.g. a real product) would need a
-# Secret with a deploy key or scoped token here instead.
+# Child `Application`. The root app from Terraform picks it up, and it tells
+# Argo CD to deploy `apps/account-service/overlays/staging` into the
+# `account-service` namespace.
 
+# API helm installed via argocd chart
 apiVersion: argoproj.io/v1alpha1
-# Argo CD's own custom resource type (installed as a CRD by the Helm chart
-# in argocd.tf), distinct from any plain Kubernetes object.
+# Argo CD's own custom resource type
 kind: Application
 metadata:
-  # the Application's own name within Argo CD
+  # This child Application's own name within Argo CD
   name: account-service
   namespace: argocd
 spec:
@@ -28,11 +22,11 @@ spec:
     repoURL: https://github.com/ByteParadise/QuickBite-gitops.git
     targetRevision: main
     path: apps/account-service/overlays/staging
-  # where to deploy: https://kubernetes.default.svc is the special in-cluster address
-  # meaning "this same cluster Argo CD is running on" (not some other remote cluster),
-  # and namespace is the target namespace
+  # Where to deploy
   destination:
+    # The cluster Argo CD itself runs in
     server: https://kubernetes.default.svc
+    # The target namespace
     namespace: account-service
   syncPolicy:
     automated:
