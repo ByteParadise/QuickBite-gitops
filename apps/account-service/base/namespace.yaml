@@ -1,3 +1,5 @@
+# Creates the `account-service` namespace
+
 apiVersion: v1
 kind: Namespace
 metadata:
