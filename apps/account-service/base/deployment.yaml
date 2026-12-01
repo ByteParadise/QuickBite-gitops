@@ -1,35 +1,26 @@
-# ? deployment.yaml
-# Runs the pods: image placeholder, port 4003, health checks, resource limits,
-# and environment variables from the ConfigMap and Secret.
-
 apiVersion: apps/v1
 kind: Deployment
-# The Deployment's name within its namespace
+# Namespace
 metadata:
   name: account-service
 spec:
   replicas: 1
-  # tells the Deployment which Pods belong to it, by label match.
-  # must match the labels below
+  # For ReplicaSet to search the pods
   selector:
     matchLabels:
       app: account-service
-  # the Pod template: the actual spec stamped out for every replica
+  # Blueprint for each Pod.
   template:
     metadata:
-      # labels apllied to each Pod; this is what selector above
-      # matches against, and what Service also matches to route traffic
       labels:
         app: account-service
     spec:
       # Matches the ServiceAccount name.
-      # This is waht Terraform's aws_eks_pod_identity_association actually keys off of.
       serviceAccountName: account-service
       # pod-level safety rail
       securityContext:
         runAsNonRoot: true
         runAsUser: 1001
-
       containers:
         - name: account-service
           # base-image-name:placeholder
@@ -41,9 +32,9 @@ spec:
             # Created by the overlay's configMapGenerator
             - configMapRef:
                 name: account-service-config
-            # Not created here — populated by External Secrets Operator
+            # Secret object created by account-service-external-secret
             - secretRef:
-                name: account-service-secrets
+                name: account-service-secret
           # Blocks a process from gaining more privileges than its parent
           securityContext:
             allowPrivilegeEscalation: false
